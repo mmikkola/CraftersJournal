@@ -3,8 +3,7 @@ local _, ES = ...
 -- Français. Keys are the Spanish texts used in the code (see Locale.lua).
 -- A missing key falls back to English. First translation: please report wording to fix on Discord.
 ES.Locales.fr = {
-  ["Usar los precios de Advanced Market Tool"] = "Utiliser les prix d'Advanced Market Tool",
-  ["Usa el historial de Advanced Market Tool en Inversiones cuando el modo de escaneo de Auctionator está desactivado, y sus precios como respaldo en Inventario."] = "Utilise l'historique d'Advanced Market Tool pour les investissements quand le mode de scan Auctionator est inactif, et ses prix de secours dans l'inventaire.",
+  ["Usar otro addon de subastas"] = "Utiliser un autre addon d'enchères",
   ["Usar los precios de otros addons"] = "Utiliser les prix d'autres addons",
   ["Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio de Auctionator, Advanced Market Tool o TSM para decidir si va a la AH o al vendedor."] = "Si ton scan ne contient pas le prix d'un objet de tes sacs, utilise Auctionator, Advanced Market Tool ou TSM pour choisir entre les enchères et le marchand.",
   ["Sin precio: búscalo en Advanced Market Tool"] = "Pas encore de prix. Cherche cet objet dans Advanced Market Tool.",
@@ -1517,9 +1516,9 @@ ES.Locales.fr = {
   ["Ahora puedes escoger el modo de escaneo para Crafter's Journal"] = "Tu peux maintenant choisir le mode d'analyse de Crafter's Journal",
   ["Se cambia cuando quieras en /cj opciones, General."] = "Tu peux le changer quand tu veux dans /cj options, Général.",
   ["Modo de escaneo"] = "Mode d'analyse",
-  ["El botón Escanear lanza el escaneo completo de Auctionator (un escaneo para los dos addons) y la pestaña Inversiones usa su historial de precios."] = "Le bouton Analyser lance le scan complet d'Auctionator (une seule analyse pour les deux addons) et l'onglet Investissements utilise son historique des prix.",
-  ["No está instalado: Crafter's Journal escanea solo."] = "Non installé : Crafter's Journal analyse seul.",
-  ["Un solo escaneo para los dos addons. Inversiones usa su historial de precios."] = "Une seule analyse pour les deux addons. Investissements utilise son historique des prix.",
+  ["Inversiones usa el historial de Auctionator o Advanced Market Tool. Si tienes Auctionator, el botón Escanear inicia su escaneo completo."] = "Les investissements utilisent l'historique d'Auctionator ou d'Advanced Market Tool. Avec Auctionator, le bouton Analyser lance son scan complet.",
+  ["Activa Auctionator o Advanced Market Tool para usar esta opción."] = "Active Auctionator ou Advanced Market Tool pour utiliser cette option.",
+  ["Inversiones usa el historial del otro addon."] = "Les investissements utilisent l'historique de l'autre addon.",
   ["Escanea por su cuenta. No hace falta ningún addon más."] = "Lance son propre scan. Les autres addons sont facultatifs.",
   ["Crafter's Journal solicita su propio escaneo. Si tienes Auctionator, su botón de escaneo completo espera los 15 min del servidor."] = "Crafter's Journal demande son propre scan. Avec Auctionator, le bouton de scan complet attend le délai serveur de 15 min.",
   ["El servidor aún no permite un escaneo completo (quizá otro addon escaneó hace poco). Inténtalo más tarde."] = "Le serveur ne permet pas encore une analyse complète (un autre addon vient peut-être d'analyser). Réessaie plus tard.",

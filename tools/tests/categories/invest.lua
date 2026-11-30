@@ -80,14 +80,17 @@ test("Advanced Market Tool provides investment history and inventory fallback", 
   stats.gone, stats.ts = nil, NOW - 31 * 86400
   expect_eq(ES.Market:AddonPrice(SILK), nil)
 
+  stats.ts = NOW
+  ES:SetOption("noAuctionator", false)
+  expect_eq(ph.Source(), "scans")
+  expect_eq(ES.Market:AddonPrice(SILK), nil)
+  ES:SetOption("noAuctionator", true)
+  expect_eq(ph.Source(), "advancedmarkettool")
+  expect_eq(ES.Market:AddonPrice(SILK).price, 240)
+
   InstallAuctionator()
   Days(SILK, { [0] = 300 })
   expect_eq(ph:Get(SILK).now.price, 300)
-  ES:SetOption("noAuctionator", false)
-  expect_eq(ph.Source(), "advancedmarkettool")
-  ES:SetOption("noAdvancedMarketPrices", false)
-  expect_eq(ph.Source(), "scans")
-  expect_eq(ES.Market:AddonPrice(SILK), nil)
   AdvancedMarketTool = nil
 end)
 

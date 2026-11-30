@@ -273,7 +273,7 @@ local function ChoiceSlide()
   expect(v.title:GetParent() == v.panel and v.tiles[1]:GetParent() == v.panel, "el título o las fichas no van en el panel")
   local atr, cj = v.tiles[1], v.tiles[2]
   expect(atr:IsShown() and cj:IsShown(), "no salen las dos fichas")
-  expect_eq(atr.name:GetText(), "Auctionator", "primera ficha")
+  expect_eq(atr.name:GetText(), ES.L["Usar otro addon de subastas"], "primera ficha")
   expect_eq(cj.name:GetText(), "Crafter's Journal", "segunda ficha")
   expect_eq(f.ok:GetText(), ES.L["¡Entendido!"], "botón")
   return f, atr, cj
@@ -284,7 +284,7 @@ test("novedad con elección: con Auctionator, marcada Auctionator; solo una y ca
   local f, atr, cj = ChoiceSlide()
   expect(atr.can and cj.can, "con Auctionator, alguna en gris")
   -- Bajo cada casilla, qué hace (corto)
-  expect_eq(atr.off:GetText(), ES.L["Un solo escaneo para los dos addons. Inversiones usa su historial de precios."], "línea de Auctionator")
+  expect_eq(atr.off:GetText(), ES.L["Inversiones usa el historial del otro addon."], "línea de Auctionator")
   expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta. No hace falta ningún addon más."], "línea de Crafter's Journal")
   expect(atr.cb:GetChecked() and not cj.cb:GetChecked(), "por defecto no está marcada solo Auctionator")
   -- Clic en la ficha de Crafter's Journal: al momento y sin cerrar la ventana
@@ -317,7 +317,7 @@ test("novedad con elección: sin Auctionator, marcada Crafter's Journal y Auctio
   expect(cj.cb:GetChecked() and not atr.cb:GetChecked(), "no está marcada solo Crafter's Journal")
   expect(not atr.can and atr.cb._enabled == false and atr._enabled == false, "sin Auctionator, su ficha se puede pulsar")
   expect(cj.can, "Crafter's Journal en gris")
-  expect_eq(atr.off:GetText(), ES.L["No está instalado: Crafter's Journal escanea solo."], "Auctionator no dice que no está")
+  expect_eq(atr.off:GetText(), ES.L["Activa Auctionator o Advanced Market Tool para usar esta opción."], "Auctionator no dice que no está")
   expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta. No hace falta ningún addon más."], "línea de Crafter's Journal")
   -- (aunque llegue el clic, no cambia nada)
   atr:GetScript("OnClick")(atr)

@@ -44,7 +44,7 @@ end
 
 function PH.Source()
   if ES.Scanner and ES.Scanner.UsesAuctionator() then return "auctionator" end
-  if PH.HasAdvancedMarketTool() and not (ES.db and ES.db.noAdvancedMarketPrices) then
+  if PH.HasAdvancedMarketTool() and not (ES.db and ES.db.noAuctionator) then
     return "advancedmarkettool"
   end
   return "scans"
@@ -59,7 +59,7 @@ local function PositiveNumber(value)
 end
 
 function PH.AdvancedMarketStats(itemID)
-  if ES.db and ES.db.noAdvancedMarketPrices then return nil end
+  if ES.db and ES.db.noAuctionator then return nil end
   local db = AdvancedMarketDatabase()
   if not db then return nil end
   local ok, stats = pcall(db.Stats, db, itemID)

@@ -515,7 +515,7 @@ local function ScanMode()
   expect_eq(row.label:GetText(), ES.L["Modo de escaneo"], "título")
   expect(row:IsShown() and row:IsVisible(), "no se ve en General")
   local atr, cj = row.choices[1], row.choices[2]
-  expect_eq(atr.label:GetText(), "Auctionator", "primera casilla")
+  expect_eq(atr.label:GetText(), ES.L["Usar otro addon de subastas"], "primera casilla")
   expect_eq(cj.label:GetText(), "Crafter's Journal", "segunda casilla")
   expect_eq(#row.choices, 2, "casillas")
   return atr, cj
@@ -526,7 +526,7 @@ test("Modo de escaneo: sin Auctionator, marcada Crafter's Journal y Auctionator 
   expect(cj:GetChecked() and not atr:GetChecked(), "no está marcada solo Crafter's Journal")
   expect(atr._enabled == false, "sin Auctionator, su casilla se puede pulsar")
   expect(cj._enabled ~= false, "Crafter's Journal en gris")
-  expect_eq(atr.desc:GetText(), ES.L["No está instalado: Crafter's Journal escanea solo."], "Auctionator no dice que no está")
+  expect_eq(atr.desc:GetText(), ES.L["Activa Auctionator o Advanced Market Tool para usar esta opción."], "Auctionator no dice que no está")
   -- (aunque llegue el clic, no cambia nada)
   atr:SetChecked(true)
   atr:GetScript("OnClick")(atr)
@@ -555,6 +555,22 @@ test("Modo de escaneo: con Auctionator, marcada Auctionator; solo una y cambia e
   expect_eq(ES.db.noAuctionator, nil, "Auctionator otra vez no se guarda")
   expect(ES.Scanner.UsesAuctionator(), "Auctionator otra vez, no se usa Auctionator")
   expect(atr:GetChecked() and not cj:GetChecked(), "marcar Auctionator no desmarca Crafter's Journal")
+end)
+
+test("Scan mode uses the same option for Advanced Market Tool and Auctionator", function()
+  AdvancedMarketTool = { Database = { History = function() return {} end, Stats = function() end } }
+  local external, own = ScanMode()
+  expect(external:GetChecked() and not own:GetChecked(), "Advanced Market Tool should enable external pricing")
+  expect(external._enabled ~= false, "external pricing is disabled")
+  for _, option in ipairs(ES.OPTIONS) do
+    expect(option.key ~= "noAdvancedMarketPrices", "the separate checkbox is still present")
+  end
+  own:GetScript("OnClick")(own)
+  expect(own:GetChecked() and not external:GetChecked(), "Crafter's Journal should be selected")
+  expect_eq(ES.PriceHistory.Source(), "scans")
+  external:GetScript("OnClick")(external)
+  expect(external:GetChecked() and not own:GetChecked(), "external pricing should be selected")
+  expect_eq(ES.PriceHistory.Source(), "advancedmarkettool")
 end)
 
 test("ya no está la opción de leer los escaneos de otros addons (se leen siempre)", function()

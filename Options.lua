@@ -237,12 +237,16 @@ function ES:ApplyOptions(key, on)
     self:PlaceScanButtons()
     self:RefreshScanButtons()
   end
-  if key == "noAuctionator" or key == "noAdvancedMarketPrices" then
+  if key == "noAuctionator" then
     if self.PriceHistory then self.PriceHistory.Clear() end
     if self.RefreshAllViews then self:RefreshAllViews() end
     -- (Inversiones: sus precios salen de Auctionator o de tus escaneos; si se ve)
     if self.RenderInvest then self:RenderInvest() self:RenderInvestItem() end
   end
+end
+
+local function HasExternalAuctionAddon()
+  return ES.Scanner.HasAuctionator() or ES.PriceHistory.HasAdvancedMarketTool()
 end
 
 local OPTIONS = {
@@ -255,27 +259,21 @@ local OPTIONS = {
     desc = "Tras actualizar el addon, una ventana con lo nuevo de esa versión (una vez por versión). También se quita con su casilla \"No volver a mostrar\"." },
   { key = "noChatAlerts", cat = "general", label = "Avisos en el chat",
     desc = "Tras un escaneo: recetas de botín que te faltan y están en la AH, y si tu ruta empezada cuesta bastante más con los precios nuevos. Desactivados, la ruta lo sigue diciendo en su línea de estado." },
-  -- Modo de escaneo (Scanner.UsesAuctionator): con Auctionator o solo con Crafter's
-  -- Journal, una de las dos casillas (CreateRadio). Se guarda en ES.db.noAuctionator
-  -- (Crafter's Journal = true). Sin Auctionator cargado, marcada Crafter's Journal y
-  -- Auctionator en gris. También en Novedades, con las mismas casillas (WhatsNew.lua); allí,
-  -- bajo cada casilla, su `short` (aquí, su `desc`)
+  -- La elección se comparte con Novedades, que usa el texto corto de cada casilla.
+  -- Se conserva noAuctionator como clave guardada del modo Crafter's Journal.
   { key = "noAuctionator", cat = "general", kind = "radio", label = "Modo de escaneo",
-    value = function() return ES.Scanner.UsesAuctionator() end,
-    enabled = function() return ES.Scanner.HasAuctionator() end,
+    value = function() return ES.PriceHistory.Available() end,
+    enabled = HasExternalAuctionAddon,
     choices = {
-      { on = true, text = "Auctionator",
-        desc = "El botón Escanear lanza el escaneo completo de Auctionator (un escaneo para los dos addons) y la pestaña Inversiones usa su historial de precios.",
-        offDesc = "No está instalado: Crafter's Journal escanea solo.",
-        short = "Un solo escaneo para los dos addons. Inversiones usa su historial de precios.",
-        enabled = function() return ES.Scanner.HasAuctionator() end },
+      { on = true, text = "Usar otro addon de subastas",
+        desc = "Inversiones usa el historial de Auctionator o Advanced Market Tool. Si tienes Auctionator, el botón Escanear inicia su escaneo completo.",
+        offDesc = "Activa Auctionator o Advanced Market Tool para usar esta opción.",
+        short = "Inversiones usa el historial del otro addon.",
+        enabled = HasExternalAuctionAddon },
       { on = false, text = "Crafter's Journal",
         desc = "Crafter's Journal solicita su propio escaneo. Si tienes Auctionator, su botón de escaneo completo espera los 15 min del servidor.",
         short = "Escanea por su cuenta. No hace falta ningún addon más." },
     } },
-  { key = "noAdvancedMarketPrices", cat = "general", label = "Usar los precios de Advanced Market Tool",
-    desc = "Usa el historial de Advanced Market Tool en Inversiones cuando el modo de escaneo de Auctionator está desactivado, y sus precios como respaldo en Inventario.",
-    enabled = function() return ES.PriceHistory.HasAdvancedMarketTool() end },
   -- Lista de compra
   { key = "noAuctionWindows", cat = "shopping", label = "Lista de compra junto a la Casa de Subastas",
     desc = "Al abrir la AH: los materiales de tu ruta que te faltan, para comprarlos. Desactivada, se sigue pudiendo abrir con el botón de encima de la AH." },
@@ -626,7 +624,7 @@ local function CreateRadio(page, o)
       cb:SetPoint("TOPLEFT", RADIO_X, y)
       cb:SetChecked(c.on == current)
       cb:SetEnabled(can)
-      cb.label:SetText(c.text) -- (nombres de addons: no se traducen)
+      cb.label:SetText(L[c.text])
       if can then cb.label:SetTextColor(1, 1, 1) else cb.label:SetTextColor(0.5, 0.5, 0.5) end
       cb.desc:SetText(L[(not can and c.offDesc) or c.desc])
       local descH = tonumber(cb.desc:GetStringHeight()) or 0
