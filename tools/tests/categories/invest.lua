@@ -39,6 +39,58 @@ end
 ---------------------------------------------------------------------------
 -- Historial de Auctionator
 ---------------------------------------------------------------------------
+test("Advanced Market Tool provides investment history and inventory fallback", function()
+  local today = math.floor(NOW / 86400)
+  local callbacks = {}
+  local stats = { market = 220, min = 100, qty = 50, ts = NOW }
+  AdvancedMarketTool = {
+    market = { items = { [SILK] = {} } },
+    Database = {
+      History = function(_, id, days)
+        expect_eq(days, 30)
+        if id ~= SILK then return {} end
+        return { { day = today - 4, m = 200, qty = 40 }, { day = today, m = 210, qty = 45 } }
+      end,
+      Stats = function(_, id) if id == SILK then return stats end end,
+    },
+    RegisterCallback = function(_, event, callback) callbacks[event] = callback end,
+  }
+  local ph = ES.PriceHistory
+  local h = expect(ph:Get(SILK), "missing Advanced Market Tool history")
+  expect_eq(ES.InvestCandidates()[1], SILK)
+  ph.Watch()
+  expect_eq(h.source, "advancedmarkettool")
+  expect_eq(#h.days, 2)
+  expect_eq(h.now.price, 220)
+  expect_eq(h.now.age, 0)
+  expect_eq(h.now.avail, 50)
+  local price = expect(ES.Market:AddonPrice(SILK), "missing price fallback")
+  expect_eq(price.price, 220)
+  expect_eq(price.source, "Advanced Market Tool")
+  ES.db.noAddonPrices = true
+  expect_eq(ES.Market:AddonPrice(SILK), nil)
+  ES.db.noAddonPrices = nil
+  stats.market = 240
+  callbacks.PRICE_SEEN(SILK)
+  expect_eq(ph:Get(SILK).now.price, 240)
+  stats.gone = true
+  callbacks.DATA_UPDATED()
+  expect_eq(ph:Get(SILK).now.price, 210)
+  expect_eq(ES.Market:AddonPrice(SILK), nil)
+  stats.gone, stats.ts = nil, NOW - 31 * 86400
+  expect_eq(ES.Market:AddonPrice(SILK), nil)
+
+  InstallAuctionator()
+  Days(SILK, { [0] = 300 })
+  expect_eq(ph:Get(SILK).now.price, 300)
+  ES:SetOption("noAuctionator", false)
+  expect_eq(ph.Source(), "advancedmarkettool")
+  ES:SetOption("noAdvancedMarketPrices", false)
+  expect_eq(ph.Source(), "scans")
+  expect_eq(ES.Market:AddonPrice(SILK), nil)
+  AdvancedMarketTool = nil
+end)
+
 test("historial: sin Auctionator no hay precio y no hay errores", function()
   expect(not ES.PriceHistory.Available(), "dice que hay Auctionator")
   expect_eq(ES.PriceHistory:Get(SILK), nil, "historial sin Auctionator")

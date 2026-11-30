@@ -10,7 +10,7 @@
 ## IconTexture: Interface\Icons\Trade_BlackSmithing
 ## X-Curse-Project-ID: 1752523
 ## AddonCompartmentFunc: CraftersJournal_OnAddonCompartmentClick
-## OptionalDeps: Auctionator, QuestieDB, Questie, TomTom, ShortestPathForever
+## OptionalDeps: Auctionator, AdvancedMarketTool, QuestieDB, Questie, TomTom, ShortestPathForever
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

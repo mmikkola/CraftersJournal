@@ -3,6 +3,14 @@ local _, ES = ...
 -- Русский. Keys are the Spanish texts used in the code (see Locale.lua).
 -- A missing key falls back to English. Translated by a player (on v0.69.1); please report wording to fix on Discord.
 ES.Locales.ru = {
+  ["Usar los precios de Advanced Market Tool"] = "Использовать цены Advanced Market Tool",
+  ["Usa el historial de Advanced Market Tool en Inversiones cuando el modo de escaneo de Auctionator está desactivado, y sus precios como respaldo en Inventario."] = "Использует историю Advanced Market Tool для инвестиций, когда режим сканирования Auctionator выключен, и его цены как запасной источник в инвентаре.",
+  ["Usar los precios de otros addons"] = "Использовать цены других аддонов",
+  ["Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio de Auctionator, Advanced Market Tool o TSM para decidir si va a la AH o al vendedor."] = "Если в сканировании нет цены предмета из сумок, данные Auctionator, Advanced Market Tool или TSM помогут выбрать между аукционом и торговцем.",
+  ["Sin precio: búscalo en Advanced Market Tool"] = "Цены пока нет. Найдите предмет в Advanced Market Tool.",
+  ["Del historial de Advanced Market Tool"] = "Из истории цен Advanced Market Tool",
+  ["Precios del historial de Advanced Market Tool."] = "Цены из истории Advanced Market Tool.",
+  ["Advanced Market Tool aún no tiene precios de este objeto: búscalo o escanea con Advanced Market Tool."] = "В Advanced Market Tool пока нет цены этого предмета. Найдите его или запустите сканирование в Advanced Market Tool.",
   ["Calculando la ruta…"] = "Расчёт маршрута…",
   -- Recipe collection (journal style)
   [" (nivel %d)"] = " (уровень %d)",
@@ -1148,8 +1156,6 @@ ES.Locales.ru = {
   ["Clic: marcar el camino (mapa, minimapa y seguimiento)."] = "Клик: проложить маршрут (карта, миникарта и отслеживание).",
   ["Instala Questie para poder marcar el camino al instructor o al vendedor."] = "Установите Questie, чтобы прокладывать маршрут к учителю или торговцу.",
   ["No se conoce ninguno de tu bando cerca."] = "Поблизости нет известных НИП вашей фракции.",
-  ["Usar los precios de Auctionator o TSM"] = "Использовать цены Auctionator или TSM",
-  ["Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio que guarda Auctionator o TSM para decidir si va a la AH o al vendedor. Tu escaneo siempre manda."] = "Если в вашем сканировании нет предмета из сумок, используется цена из Auctionator или TSM, чтобы решить, продать его на аукционе или торговцу. Ваше сканирование всегда в приоритете.",
   ["Precio de %s (hace %d días): tu escaneo no tenía este objeto."] = "Цена из %s (%d дн. назад): в вашем сканировании этого предмета не было.",
   ["Precio de %s: tu escaneo no tenía este objeto."] = "Цена из %s: в вашем сканировании этого предмета не было.",
   -- Route assistant (Assistant.lua)
@@ -1515,8 +1521,8 @@ ES.Locales.ru = {
   ["El botón Escanear lanza el escaneo completo de Auctionator (un escaneo para los dos addons) y la pestaña Inversiones usa su historial de precios."] = "Кнопка «Сканировать» запускает полное сканирование Auctionator (одно сканирование для обоих аддонов), а вкладка «Инвестиции» использует его историю цен.",
   ["No está instalado: Crafter's Journal escanea solo."] = "Не установлен: Crafter's Journal сканирует сам.",
   ["Un solo escaneo para los dos addons. Inversiones usa su historial de precios."] = "Одно сканирование для обоих аддонов. «Инвестиции» используют его историю цен.",
-  ["Escanea por su cuenta y solo usa sus propios datos. No hace falta ningún addon más."] = "Сканирует сам и использует только свои данные. Другие аддоны не нужны.",
-  ["Crafter's Journal escanea solo y usa únicamente lo suyo: sus escaneos y los 21 días de precios que apunta, nada de Auctionator. Si lo tienes, su botón de escaneo completo espera entonces los 15 min del servidor."] = "Crafter's Journal сканирует сам и использует только свои данные: свои сканы и цены за 21 день, которые он записывает, ничего из Auctionator. Если Auctionator установлен, его кнопка полного сканирования тогда ждёт 15 минут сервера.",
+  ["Escanea por su cuenta. No hace falta ningún addon más."] = "Сканирует самостоятельно. Другие аддоны необязательны.",
+  ["Crafter's Journal solicita su propio escaneo. Si tienes Auctionator, su botón de escaneo completo espera los 15 min del servidor."] = "Crafter's Journal запрашивает своё сканирование. Кнопка полного сканирования Auctionator ждёт 15 минут по таймеру сервера.",
   ["El servidor aún no permite un escaneo completo (quizá otro addon escaneó hace poco). Inténtalo más tarde."] = "Сервер пока не разрешает полный скан (возможно, другой аддон недавно сканировал). Попробуйте позже.",
   ["No se encontró ninguna API de subastas compatible en este cliente."] = "В этом клиенте не найден совместимый API аукциона.",
   ["Con Auctionator: el escaneo lo hace Auctionator (así guarda su historial de precios) y el addon lee esos mismos datos para todas las pestañas."] = "Через Auctionator: сканирование выполняет Auctionator (сохраняя историю цен), а аддон использует эти данные во всех вкладках.",

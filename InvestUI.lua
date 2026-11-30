@@ -151,6 +151,7 @@ end
 
 -- Por qué no hay precio (modo Auctionator: solo cuenta él; modo Crafter's Journal: tus escaneos)
 local function NoPriceText()
+  if PH.Source() == "advancedmarkettool" then return L["Sin precio: búscalo en Advanced Market Tool"] end
   if PH.Available() then return L["Sin precio: búscalo en Auctionator"] end
   return L["Sin precio: escanea la AH"] -- (los días que apunta el addon al escanear)
 end
@@ -158,6 +159,7 @@ end
 -- De dónde sale un precio: "De tu escaneo de hoy" o "Del historial de Auctionator"
 local function SourceText(source, age)
   if source == "auctionator" then return L["Del historial de Auctionator"] end
+  if source == "advancedmarkettool" then return L["Del historial de Advanced Market Tool"] end
   return string.format(L["De tu escaneo de %s"], Age(age or 0))
 end
 
@@ -797,11 +799,11 @@ end
 -- ya tienes en la cartera. Se rehace si cambia el modo (la opción «Modo de escaneo»)
 local candidatesMode
 local function Candidates()
-  local usesAtr = PH.Available()
-  if candidates and candidatesMode == usesAtr then return candidates end
-  candidatesMode = usesAtr
+  local source = PH.Source()
+  if candidates and candidatesMode == source then return candidates end
+  candidatesMode = source
   local set = {}
-  if usesAtr then
+  if source == "auctionator" then
     -- (su base de datos puede no estar o cambiar de forma: entonces, como sin nada)
     local adb = type(Auctionator) == "table" and type(Auctionator.Database) == "table" and Auctionator.Database.db
     if type(adb) == "table" then
@@ -811,6 +813,14 @@ local function Candidates()
           if id then set[id] = true end
         end
       end)
+    end
+  elseif source == "advancedmarkettool" then
+    local market = AdvancedMarketTool.market
+    local items = type(market) == "table" and market.items
+    if type(items) == "table" then
+      for id in pairs(items) do
+        if type(id) == "number" then set[id] = true end
+      end
     end
   else
     local scan = ES.db.scans and ES.db.scans[ES:RealmKey()]
@@ -1526,7 +1536,7 @@ function ES:CreateInvestPage(page)
   page:SetScript("OnShow", function()
     PH.Clear()
     ResetSearchIndex()
-    PH.Watch(function() ES:RenderInvest() ES:RenderInvestItem() end)
+    PH.Watch(function() ResetSearchIndex() ES:RenderInvest() ES:RenderInvestItem() end)
     ES:RenderInvest()
   end)
   -- Llegan nombres e iconos de objetos que faltaban: solo esos repintan (los apunta
@@ -1556,7 +1566,8 @@ function ES:RenderInvest()
   -- De dónde salen los precios: en el modo Auctionator, su historial; en el de Crafter's Journal, los días que
   -- apunta el addon de sus escaneos (Invest.RecordScan). Y cuántos no tienen precio
   local missing = t.missing > 0 and string.format(L["%d sin precio: no cuentan en Vale hoy."], t.missing) or nil
-  local source = PH.Available() and L["Precios del historial de Auctionator: se ponen al día cada vez que escaneas."]
+  local source = PH.Source() == "advancedmarkettool" and L["Precios del historial de Advanced Market Tool."]
+    or PH.Available() and L["Precios del historial de Auctionator: se ponen al día cada vez que escaneas."]
     or L["Precios de tus escaneos con Crafter's Journal: se ponen al día cada vez que escaneas."]
   page.status:SetText(GREY .. source .. (missing and (" " .. ES.SEP .. " " .. missing) or "") .. "|r")
 
@@ -1880,7 +1891,7 @@ function ES.UI.LineChart(parent)
             GameTooltip:AddLine(Money(p.price), 1, 1, 1)
             if p.avail then GameTooltip:AddLine(string.format(L["%s a la venta"], ES.Num(p.avail)), 0.8, 0.8, 0.8) end
             if p.source then
-              GameTooltip:AddLine(p.source == "auctionator" and L["Del historial de Auctionator"] or L["De tu escaneo"], 0.5, 0.8, 1)
+              GameTooltip:AddLine(PH.Available() and SourceText(p.source) or L["De tu escaneo"], 0.5, 0.8, 1)
             end
             if p.spike then
               GameTooltip:AddLine(L["Subida sin confirmar: más del triple que el día anterior. No cuenta hasta que se repita otro día."], 0.6, 0.6, 0.6, true)
@@ -2133,7 +2144,7 @@ function ES:CreateInvestItemPage(page)
 
   page:SetScript("OnShow", function()
     PH.Clear()
-    PH.Watch(function() ES:RenderInvest() ES:RenderInvestItem() end)
+    PH.Watch(function() ResetSearchIndex() ES:RenderInvest() ES:RenderInvestItem() end)
     ES:RenderInvestItem()
   end)
   self.investItemPage = page
@@ -2253,7 +2264,8 @@ function ES:RenderInvestItem()
   local chart = page.chart
   if not h then
     chart:SetDays(nil)
-    chart:SetMessage(PH.Available() and L["Auctionator aún no tiene precios de este objeto: búscalo o escanea con Auctionator."]
+    chart:SetMessage(PH.Source() == "advancedmarkettool" and L["Advanced Market Tool aún no tiene precios de este objeto: búscalo o escanea con Advanced Market Tool."]
+      or PH.Available() and L["Auctionator aún no tiene precios de este objeto: búscalo o escanea con Auctionator."]
       or L["Sin precios de este objeto: escanea la AH para ver su evolución."])
   else
     chart:SetDays(h.days)

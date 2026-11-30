@@ -3,6 +3,14 @@ local _, ES = ...
 -- Français. Keys are the Spanish texts used in the code (see Locale.lua).
 -- A missing key falls back to English. First translation: please report wording to fix on Discord.
 ES.Locales.fr = {
+  ["Usar los precios de Advanced Market Tool"] = "Utiliser les prix d'Advanced Market Tool",
+  ["Usa el historial de Advanced Market Tool en Inversiones cuando el modo de escaneo de Auctionator está desactivado, y sus precios como respaldo en Inventario."] = "Utilise l'historique d'Advanced Market Tool pour les investissements quand le mode de scan Auctionator est inactif, et ses prix de secours dans l'inventaire.",
+  ["Usar los precios de otros addons"] = "Utiliser les prix d'autres addons",
+  ["Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio de Auctionator, Advanced Market Tool o TSM para decidir si va a la AH o al vendedor."] = "Si ton scan ne contient pas le prix d'un objet de tes sacs, utilise Auctionator, Advanced Market Tool ou TSM pour choisir entre les enchères et le marchand.",
+  ["Sin precio: búscalo en Advanced Market Tool"] = "Pas encore de prix. Cherche cet objet dans Advanced Market Tool.",
+  ["Del historial de Advanced Market Tool"] = "Selon l'historique d'Advanced Market Tool",
+  ["Precios del historial de Advanced Market Tool."] = "Prix selon l'historique d'Advanced Market Tool.",
+  ["Advanced Market Tool aún no tiene precios de este objeto: búscalo o escanea con Advanced Market Tool."] = "Advanced Market Tool n'a pas encore de prix pour cet objet. Cherche-le ou lance un scan avec Advanced Market Tool.",
   ["Calculando la ruta…"] = "Calcul du parcours…",
   -- Recipe collection (journal style)
   [" (nivel %d)"] = " (niveau %d)",
@@ -1148,8 +1156,6 @@ ES.Locales.fr = {
   ["Clic: marcar el camino (mapa, minimapa y seguimiento)."] = "Clic : tracer le chemin (carte, minicarte et suivi).",
   ["Instala Questie para poder marcar el camino al instructor o al vendedor."] = "Installez Questie pour tracer le chemin vers le maître ou le marchand.",
   ["No se conoce ninguno de tu bando cerca."] = "Aucun de votre faction connu à proximité.",
-  ["Usar los precios de Auctionator o TSM"] = "Utiliser les prix d'Auctionator ou de TSM",
-  ["Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio que guarda Auctionator o TSM para decidir si va a la AH o al vendedor. Tu escaneo siempre manda."] = "Si votre analyse n'a pas un objet de vos sacs, le prix enregistré par Auctionator ou TSM sert à décider s'il va à l'HV ou au marchand. Votre propre analyse a toujours la priorité.",
   ["Precio de %s (hace %d días): tu escaneo no tenía este objeto."] = "Prix %s (il y a %d jours) : votre analyse n'avait pas cet objet.",
   ["Precio de %s: tu escaneo no tenía este objeto."] = "Prix %s : votre analyse n'avait pas cet objet.",
   -- Assistant de parcours (Assistant.lua)
@@ -1514,8 +1520,8 @@ ES.Locales.fr = {
   ["El botón Escanear lanza el escaneo completo de Auctionator (un escaneo para los dos addons) y la pestaña Inversiones usa su historial de precios."] = "Le bouton Analyser lance le scan complet d'Auctionator (une seule analyse pour les deux addons) et l'onglet Investissements utilise son historique des prix.",
   ["No está instalado: Crafter's Journal escanea solo."] = "Non installé : Crafter's Journal analyse seul.",
   ["Un solo escaneo para los dos addons. Inversiones usa su historial de precios."] = "Une seule analyse pour les deux addons. Investissements utilise son historique des prix.",
-  ["Escanea por su cuenta y solo usa sus propios datos. No hace falta ningún addon más."] = "Analyse seul et n'utilise que ses propres données. Aucun autre addon nécessaire.",
-  ["Crafter's Journal escanea solo y usa únicamente lo suyo: sus escaneos y los 21 días de precios que apunta, nada de Auctionator. Si lo tienes, su botón de escaneo completo espera entonces los 15 min del servidor."] = "Crafter's Journal analyse seul et n'utilise que ses propres données : ses analyses et les 21 jours de prix qu'il note, rien d'Auctionator. Si tu as Auctionator, son bouton de scan complet attend alors les 15 min du serveur.",
+  ["Escanea por su cuenta. No hace falta ningún addon más."] = "Lance son propre scan. Les autres addons sont facultatifs.",
+  ["Crafter's Journal solicita su propio escaneo. Si tienes Auctionator, su botón de escaneo completo espera los 15 min del servidor."] = "Crafter's Journal demande son propre scan. Avec Auctionator, le bouton de scan complet attend le délai serveur de 15 min.",
   ["El servidor aún no permite un escaneo completo (quizá otro addon escaneó hace poco). Inténtalo más tarde."] = "Le serveur ne permet pas encore une analyse complète (un autre addon vient peut-être d'analyser). Réessaie plus tard.",
   ["No se encontró ninguna API de subastas compatible en este cliente."] = "Aucune API d'enchères compatible n'a été trouvée dans ce client.",
   ["Con Auctionator: el escaneo lo hace Auctionator (así guarda su historial de precios) y el addon lee esos mismos datos para todas las pestañas."] = "Avec Auctionator : c'est Auctionator qui scanne (il garde ainsi son historique des prix) et l'addon lit ces mêmes données pour tous les onglets.",

@@ -1,21 +1,13 @@
 local _, ES = ...
 
 ---------------------------------------------------------------------------
--- Historial de precios por día de Auctionator (pestaña Inversiones).
---
--- Auctionator guarda, por objeto y por día, el mínimo más bajo y el mínimo más alto
--- que vio ese día y las unidades a la venta (21 días por defecto). Se usa el mínimo
--- más bajo, el que enseña su ventana de historial. No es su API
--- pública: se lee Auctionator.Database:GetPriceHistory(itemID) con pcall y
--- comprobando cada fila. Si falla o cambia de forma, el objeto queda sin precio,
--- como sin Auctionator. No se guarda copia: solo lo que Auctionator tiene ahora.
---
--- En el modo de escaneo Auctionator, solo Auctionator (si no se puede leer su historial,
--- sin precio: nunca tus días). En modo Crafter's Journal, los precios por día de tus
--- escaneos con el addon (Invest.OwnDays). El mismo análisis para los dos.
+-- Historial diario para Inversiones. Auctionator aporta los mínimos diarios y
+-- el último mínimo observado. Advanced Market Tool aporta sus precios de mercado
+-- diarios y el último valor de mercado. Crafter's Journal registra sus propios
+-- escaneos en Invest.OwnDays. Se analiza una sola fuente por objeto.
 --
 -- PriceHistory:Get(itemID) -> nil (sin datos) o
---   { source = "auctionator" | "scans",
+--   { source = "auctionator" | "advancedmarkettool" | "scans",
 --     days = { { day, price, avail, time, dubious }, ... } (del más antiguo al más reciente),
 --     now = { day, price, avail, age (días), stale, unconfirmed },
 --     change4 = cambio de los últimos 4 días (0,1 = +10 %) o nil }
@@ -38,11 +30,68 @@ local function Database()
   if type(db) == "table" and type(db.GetPriceHistory) == "function" then return db end
 end
 
--- ¿Los precios salen del historial de Auctionator? Sí en el modo de escaneo Auctionator
--- (es la única fuente: si su historial no se puede leer, sin precio, sin caer a tus
--- días); en modo Crafter's Journal, no: solo los días de tus escaneos
+local function AdvancedMarketDatabase()
+  local addon = AdvancedMarketTool
+  local db = type(addon) == "table" and addon.Database
+  if type(db) == "table" and type(db.History) == "function" and type(db.Stats) == "function" then
+    return db
+  end
+end
+
+function PH.HasAdvancedMarketTool()
+  return AdvancedMarketDatabase() ~= nil
+end
+
+function PH.Source()
+  if ES.Scanner and ES.Scanner.UsesAuctionator() then return "auctionator" end
+  if PH.HasAdvancedMarketTool() and not (ES.db and ES.db.noAdvancedMarketPrices) then
+    return "advancedmarkettool"
+  end
+  return "scans"
+end
+
 function PH.Available()
-  return ES.Scanner ~= nil and ES.Scanner.UsesAuctionator()
+  return PH.Source() ~= "scans"
+end
+
+local function PositiveNumber(value)
+  return type(value) == "number" and value > 0 and value < math.huge
+end
+
+function PH.AdvancedMarketStats(itemID)
+  if ES.db and ES.db.noAdvancedMarketPrices then return nil end
+  local db = AdvancedMarketDatabase()
+  if not db then return nil end
+  local ok, stats = pcall(db.Stats, db, itemID)
+  if ok and type(stats) == "table" and PositiveNumber(stats.market) and PositiveNumber(stats.ts)
+    and stats.ts <= time() then
+    return stats
+  end
+end
+
+local function AdvancedMarketDays(itemID, today)
+  local db = AdvancedMarketDatabase()
+  local ok, rows = pcall(db.History, db, itemID, 30)
+  local byDay = {}
+  if ok and type(rows) == "table" then
+    for _, row in ipairs(rows) do
+      if type(row) == "table" and PositiveNumber(row.day) and row.day % 1 == 0
+        and row.day >= today - 29 and row.day <= today and PositiveNumber(row.m) then
+        byDay[row.day] = { day = row.day, price = row.m, avail = tonumber(row.qty), time = row.day * DAY + DAY / 2 }
+      end
+    end
+  end
+  local stats = PH.AdvancedMarketStats(itemID)
+  if stats and not stats.gone then
+    local day = math.floor(stats.ts / DAY)
+    if day <= today and (day >= today - 29 or next(byDay) == nil) then
+      byDay[day] = { day = day, price = stats.market, avail = tonumber(stats.qty), time = stats.ts }
+    end
+  end
+  local days = {}
+  for _, row in pairs(byDay) do days[#days + 1] = row end
+  table.sort(days, function(a, b) return a.day < b.day end)
+  return days
 end
 
 -- Días desde el día 0 de Auctionator (su constante; si no está, 1-1-2020)
@@ -57,7 +106,7 @@ function PH.DayTime(day) return Day0() + day * DAY + DAY / 2 end
 
 local memo = {} -- [itemID] = resultado o false (sin datos): se olvida al abrir la pestaña
 function PH.Clear() memo = {} end
-ES.MemPart("Inversiones: precios de Auctionator", function() return memo end)
+ES.MemPart("Inversiones: historial de precios", function() return memo end)
 
 -- Filas de Auctionator -> { { day, price, avail } } ordenadas por día (sin las malas)
 local function ReadDays(itemID)
@@ -187,28 +236,27 @@ function PH.Analyze(days, today)
   return { days = days, now = now, change4 = ref and (last.price / ref.price - 1) or nil, ref4 = ref }
 end
 
--- Historial analizado de un objeto, o nil. En el modo Auctionator, SOLO Auctionator
--- (h.source = "auctionator"): precio, gráfica y "últimos 4 días" son lo mismo que su
--- historial, y se ponen al día al escanear o buscar con Auctionator. En modo Crafter's
--- Journal, los precios por día de tus escaneos con el addon (h.source = "scans",
--- Invest.OwnDays).
--- (Se probó juntar las dos fuentes por día: con dos formas de medir el precio en una
--- misma gráfica, los precios no cuadraban con los de Auctionator)
 function PH:Get(itemID)
   if not itemID then return nil end
+  local source = PH.Source()
+  if PH.memoSource ~= source then
+    PH.Clear()
+    PH.memoSource = source
+  end
   local m = memo[itemID]
   if m == nil then
-    if PH.Available() then
-      local days = WithLatest(itemID, ReadDays(itemID) or {})
-      for _, d in ipairs(days) do d.source = "auctionator" end
-      m = PH.Analyze(days)
-      if m then m.source = "auctionator" end
+    local days, today
+    if source == "auctionator" then
+      days = WithLatest(itemID, ReadDays(itemID) or {})
+    elseif source == "advancedmarkettool" then
+      today = math.floor(time() / DAY)
+      days = AdvancedMarketDays(itemID, today)
     elseif ES.Invest then
-      local days = ES.Invest.OwnDays(itemID)
-      for _, d in ipairs(days) do d.source = "scans" end
-      m = PH.Analyze(days, ES.Invest.Day())
-      if m then m.source = "scans" end
+      days, today = ES.Invest.OwnDays(itemID), ES.Invest.Day()
     end
+    for _, d in ipairs(days or {}) do d.source = source end
+    m = PH.Analyze(days, today)
+    if m then m.source = source end
     memo[itemID] = m or false
   end
   return m or nil
@@ -217,6 +265,23 @@ end
 -- Auctionator acaba de guardar precios (su escaneo): se vuelven a leer y la pestaña se
 -- repinta si se ve. Su API pública lo avisa (si no la tiene, al volver a abrir la pestaña)
 function PH.Watch(onUpdate)
+  local amt = AdvancedMarketTool
+  if PH.HasAdvancedMarketTool() and type(amt.RegisterCallback) == "function" and PH.watchingAMT ~= amt then
+    PH.watchingAMT = amt
+    local function updated()
+      if PH.Source() ~= "advancedmarkettool" then return end
+      PH.Clear()
+      if onUpdate then onUpdate() end
+    end
+    amt:RegisterCallback("DATA_UPDATED", updated)
+    amt:RegisterCallback("MARKET_READY", updated)
+    amt:RegisterCallback("PRICE_SEEN", function(itemID)
+      if PH.Source() ~= "advancedmarkettool" then return end
+      local cached = memo[itemID]
+      memo[itemID] = nil
+      if cached ~= nil and onUpdate then onUpdate() end
+    end)
+  end
   if PH.watching then return end
   local api = Auctionator and Auctionator.API and Auctionator.API.v1
   if not (api and type(api.RegisterForDBUpdate) == "function") then return end

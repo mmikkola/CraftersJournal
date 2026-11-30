@@ -285,7 +285,7 @@ test("novedad con elección: con Auctionator, marcada Auctionator; solo una y ca
   expect(atr.can and cj.can, "con Auctionator, alguna en gris")
   -- Bajo cada casilla, qué hace (corto)
   expect_eq(atr.off:GetText(), ES.L["Un solo escaneo para los dos addons. Inversiones usa su historial de precios."], "línea de Auctionator")
-  expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta y solo usa sus propios datos. No hace falta ningún addon más."], "línea de Crafter's Journal")
+  expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta. No hace falta ningún addon más."], "línea de Crafter's Journal")
   expect(atr.cb:GetChecked() and not cj.cb:GetChecked(), "por defecto no está marcada solo Auctionator")
   -- Clic en la ficha de Crafter's Journal: al momento y sin cerrar la ventana
   cj:GetScript("OnClick")(cj)
@@ -318,7 +318,7 @@ test("novedad con elección: sin Auctionator, marcada Crafter's Journal y Auctio
   expect(not atr.can and atr.cb._enabled == false and atr._enabled == false, "sin Auctionator, su ficha se puede pulsar")
   expect(cj.can, "Crafter's Journal en gris")
   expect_eq(atr.off:GetText(), ES.L["No está instalado: Crafter's Journal escanea solo."], "Auctionator no dice que no está")
-  expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta y solo usa sus propios datos. No hace falta ningún addon más."], "línea de Crafter's Journal")
+  expect_eq(cj.off:GetText(), ES.L["Escanea por su cuenta. No hace falta ningún addon más."], "línea de Crafter's Journal")
   -- (aunque llegue el clic, no cambia nada)
   atr:GetScript("OnClick")(atr)
   expect(not atr.cb:GetChecked() and cj.cb:GetChecked(), "el clic en Auctionator gris la marca")

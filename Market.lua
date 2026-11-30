@@ -635,9 +635,9 @@ end
 -- Desactivable: ES.db.noAddonPrices (Options.lua)
 ---------------------------------------------------------------------------
 local CALLER = "CraftersJournal"
-local ADDON_PRICE_MAX_DAYS = 3 -- Auctionator: más viejo que esto no se usa
+local ADDON_PRICE_MAX_DAYS = 3
 
--- { price, source = "Auctionator" | "TSM", age (días, si se sabe) } o nil
+-- { price, source = "Auctionator" | "Advanced Market Tool" | "TSM", age (días, si se sabe) } o nil
 function Market:AddonPrice(itemID)
   if not itemID or (ES.db and ES.db.noAddonPrices) then return nil end
   -- (en modo Crafter's Journal, nada de Auctionator: ES.Scanner.UsesAuctionator)
@@ -653,6 +653,13 @@ function Market:AddonPrice(itemID)
       if not age or age <= ADDON_PRICE_MAX_DAYS then
         return { price = price, source = "Auctionator", age = age }
       end
+    end
+  end
+  local stats = ES.PriceHistory.AdvancedMarketStats(itemID)
+  if stats and not stats.gone then
+    local age = math.max(0, math.floor((time() - stats.ts) / 86400))
+    if age <= ADDON_PRICE_MAX_DAYS then
+      return { price = stats.market, source = "Advanced Market Tool", age = age }
     end
   end
   if TSM_API and TSM_API.GetCustomPriceValue then

@@ -237,7 +237,7 @@ function ES:ApplyOptions(key, on)
     self:PlaceScanButtons()
     self:RefreshScanButtons()
   end
-  if key == "noAuctionator" then
+  if key == "noAuctionator" or key == "noAdvancedMarketPrices" then
     if self.PriceHistory then self.PriceHistory.Clear() end
     if self.RefreshAllViews then self:RefreshAllViews() end
     -- (Inversiones: sus precios salen de Auctionator o de tus escaneos; si se ve)
@@ -270,9 +270,12 @@ local OPTIONS = {
         short = "Un solo escaneo para los dos addons. Inversiones usa su historial de precios.",
         enabled = function() return ES.Scanner.HasAuctionator() end },
       { on = false, text = "Crafter's Journal",
-        desc = "Crafter's Journal escanea solo y usa únicamente lo suyo: sus escaneos y los 21 días de precios que apunta, nada de Auctionator. Si lo tienes, su botón de escaneo completo espera entonces los 15 min del servidor.",
-        short = "Escanea por su cuenta y solo usa sus propios datos. No hace falta ningún addon más." },
+        desc = "Crafter's Journal solicita su propio escaneo. Si tienes Auctionator, su botón de escaneo completo espera los 15 min del servidor.",
+        short = "Escanea por su cuenta. No hace falta ningún addon más." },
     } },
+  { key = "noAdvancedMarketPrices", cat = "general", label = "Usar los precios de Advanced Market Tool",
+    desc = "Usa el historial de Advanced Market Tool en Inversiones cuando el modo de escaneo de Auctionator está desactivado, y sus precios como respaldo en Inventario.",
+    enabled = function() return ES.PriceHistory.HasAdvancedMarketTool() end },
   -- Lista de compra
   { key = "noAuctionWindows", cat = "shopping", label = "Lista de compra junto a la Casa de Subastas",
     desc = "Al abrir la AH: los materiales de tu ruta que te faltan, para comprarlos. Desactivada, se sigue pudiendo abrir con el botón de encima de la AH." },
@@ -322,8 +325,8 @@ local OPTIONS = {
     set = function(on) ES.db.protectGear = on or nil ES:ApplyOptions("protectGear", on) end },
   { key = "noInventorySellConfirm", cat = "inventory", label = "Confirmar antes de vender todo al vendedor",
     desc = "Al pulsar el botón de vender al vendedor de la pestaña Inventario, pregunta antes cuántos objetos vende y por cuánto." },
-  { key = "noAddonPrices", cat = "inventory", label = "Usar los precios de Auctionator o TSM",
-    desc = "Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio que guarda Auctionator o TSM para decidir si va a la AH o al vendedor. Tu escaneo siempre manda." },
+  { key = "noAddonPrices", cat = "inventory", label = "Usar los precios de otros addons",
+    desc = "Si tu escaneo no tiene un objeto de tus bolsas, se usa el precio de Auctionator, Advanced Market Tool o TSM para decidir si va a la AH o al vendedor." },
   -- Inversiones (Invest.lua; la cartera es siempre de la cuenta: todos tus personajes).
   -- Cómo se escribe el precio al apuntar una compra o venta (InvestUI.lua, OpenEntry):
   -- el total (por defecto) o por unidad; en la ventana se cambia para cada una
